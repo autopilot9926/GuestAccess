@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/autopilot9926/GuestAccess/main/logo.png",
     "versions": [
       {
+        "version": "1.1.0.0",
+        "changelog": "- New share button on the page of every movie, series, season, episode and collection: create a guest link in one click. - Share tags are no longer shown on title pages.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/autopilot9926/GuestAccess/releases/download/v1.1.0.0/guestaccess_1.1.0.0.zip",
+        "checksum": "e05b551c9ac2cf754849d1408c4d1743",
+        "timestamp": "2026-12-18T15:28:38Z"
+      },
+      {
         "version": "1.0.0.0",
         "changelog": "First release, for Jellyfin 12.4 and later. - Share a movie, series, season, episode, music, photos, collection, playlist or Live TV channel with a link that expires. No account needed. - Guests are confined on the server to what was shared. - Create, copy, extend and revoke links from the dashboard or from the ⋯ menu of any title. - Single-use or shared links, optional viewer limit, and \"Watch together\" with SyncPlay. - English and French.",
         "targetAbi": "12.4.0.0",
