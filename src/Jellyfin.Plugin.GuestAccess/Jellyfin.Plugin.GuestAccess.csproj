@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Jellyfin.Plugin.GuestAccess</RootNamespace>
+    <AssemblyName>Jellyfin.Plugin.GuestAccess</AssemblyName>
+    <Version>1.0.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Copyright>Copyright (C) 2026 Franciskid (ShareLinks), GuestAccess contributors. Licensed under the GPL-3.0.</Copyright>
+    <!-- Reproducible builds: no local file paths end up in the published assembly. -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildProjectDirectory)=/src/Jellyfin.Plugin.GuestAccess</PathMap>
+    <Authors>GuestAccess contributors</Authors>
+    <Company>GuestAccess</Company>
+    <Product>GuestAccess</Product>
+    <!--
+      Never copy Jellyfin/ASP.NET assemblies next to the plugin dll: Jellyfin loads
+      every dll in the plugin folder into the plugin's load context, and a private
+      copy of a host assembly gives its types a second identity (filters and
+      startup hooks would then be silently ignored).
+    -->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Web\**\*.js" />
+    <EmbeddedResource Include="Web\**\*.html" />
+  </ItemGroup>
+
+</Project>

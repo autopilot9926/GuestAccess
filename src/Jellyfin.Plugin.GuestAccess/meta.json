@@ -1,0 +1,13 @@
+{
+  "guid": "9c5420fc-3692-415b-8ced-752f36e8d923",
+  "name": "GuestAccess",
+  "version": "1.0.0.0",
+  "targetAbi": "12.4.0.0",
+  "framework": "net10.0",
+  "owner": "autopilot9926",
+  "overview": "Secure, expiring guest links: share one title without creating an account.",
+  "description": "Share a movie, a series, a season, music, photos, a collection, a playlist or a Live TV channel with a link that expires. The guest needs no account and is confined, on the server, to what was shared. Links are created from a title's menu or from the plugin's dashboard page, where they can also be extended and revoked.",
+  "category": "General",
+  "imagePath": "logo.png",
+  "timestamp": "2026-12-18T00:00:00.0000000Z"
+}

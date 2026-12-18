@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "9c5420fc-3692-415b-8ced-752f36e8d923",
+    "name": "GuestAccess",
+    "overview": "Secure, expiring guest links: share one title without creating an account.",
+    "description": "Share a movie, a series, a season, music, photos, a collection, a playlist or a Live TV channel with a link that expires. The guest needs no account and is confined, on the server, to what was shared. Links are created from a title's menu or from the plugin's dashboard page, where they can also be extended and revoked.",
+    "owner": "autopilot9926",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/autopilot9926/GuestAccess/main/logo.png",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "First release. Guest links for Jellyfin 12.4+, managed from the dashboard.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/autopilot9926/GuestAccess/releases/download/v1.0.0.0/guestaccess_1.0.0.0.zip",
+        "checksum": "75ae7f0190b91649932528f36b028d13",
+        "timestamp": "2026-12-18T15:00:42Z"
+      }
+    ]
+  }
+]

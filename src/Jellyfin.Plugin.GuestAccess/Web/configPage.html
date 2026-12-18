@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GuestAccess</title>
+</head>
+<body>
+<div id="GuestAccessConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <!-- Only Jellyfin's own components and theme variables; these few rules only lay them out. -->
+    <style>
+        #GuestAccessConfigPage .ga-hide { display: none !important; }
+        #GuestAccessConfigPage .ga-summary { margin: .2em 0 0; }
+        #GuestAccessConfigPage .ga-warn { color: #e5a00d; }
+        #GuestAccessConfigPage .ga-panel { padding: 1em 1.2em .4em; margin-bottom: 2em; border-radius: .3em; background: rgba(127, 127, 127, .1); }
+        #GuestAccessConfigPage .ga-result-list { max-height: 21em; overflow-y: auto; margin-bottom: 1em; }
+        #GuestAccessConfigPage .ga-thumb { width: 3em; height: 4.2em; flex-shrink: 0; margin-right: 1em; border-radius: .2em; background: rgba(127, 127, 127, .25) center / cover no-repeat; }
+        #GuestAccessConfigPage .listItem .material-icons.ga-danger, #GuestAccessConfigPage .ga-danger { color: #cc3333; }
+        #GuestAccessConfigPage .ga-url { display: flex; align-items: center; gap: .5em; }
+        #GuestAccessConfigPage .ga-url input { flex: 1; font-family: monospace; }
+        #GuestAccessConfigPage details.verticalSection > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .3em; }
+        #GuestAccessConfigPage details.verticalSection > summary::-webkit-details-marker { display: none; }
+        #GuestAccessConfigPage details.verticalSection > summary .material-icons { transition: transform .15s; }
+        #GuestAccessConfigPage details[open].verticalSection > summary .material-icons { transform: rotate(90deg); }
+        #GuestAccessConfigPage details.verticalSection > summary .sectionTitle { margin: .4em 0; }
+        #GuestAccessConfigPage .ga-actions { display: flex; gap: .5em; flex-wrap: wrap; margin: 1em 0; }
+        #GuestAccessConfigPage .ga-actions .emby-button { margin: 0; }
+        #GuestAccessConfigPage .ga-empty { padding: .8em 0; }
+    </style>
+    <div data-role="content">
+        <div class="content-primary">
+
+            <!-- ============ En-tête ============ -->
+            <div class="verticalSection">
+                <div class="sectionTitleContainer flex align-items-center">
+                    <h2 class="sectionTitle" data-i18n="title">Accès invités</h2>
+                    <button is="emby-button" type="button" id="gaAdd" class="fab submit sectionTitleButton" style="margin-left:1em;" data-i18n-title="newLink" title="Nouveau lien">
+                        <span class="material-icons add" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <p class="fieldDescription ga-summary" id="gaSummary"></p>
+                <p class="fieldDescription ga-warn ga-hide" id="gaDisabled" data-i18n="disabledWarning">La création de liens est désactivée dans les réglages ci-dessous. Les liens déjà envoyés restent valides.</p>
+            </div>
+
+            <!-- ============ Nouveau lien ============ -->
+            <div class="ga-panel ga-hide" id="gaCreate">
+                <div id="gaPick">
+                    <div class="inputContainer">
+                        <input is="emby-input" type="search" id="gaQuery" autocomplete="off" data-i18n-label="searchLabel" label="Que voulez-vous partager ?" />
+                        <div class="fieldDescription" id="gaQueryHint" data-i18n="searchHint">Film, série, saison, épisode, album, collection, playlist…</div>
+                    </div>
+                    <div class="paperList ga-result-list ga-hide" id="gaResults"></div>
+                </div>
+
+                <div class="ga-hide" id="gaOptions">
+                    <div class="paperList" style="margin-bottom:1.5em;">
+                        <div class="listItem">
+                            <div class="ga-thumb" id="gaPickedThumb"></div>
+                            <div class="listItemBody two-line">
+                                <h3 class="listItemBodyText" id="gaPickedName"></h3>
+                                <div class="listItemBodyText secondary" id="gaPickedType"></div>
+                            </div>
+                            <button type="button" is="paper-icon-button-light" class="paper-icon-button-light" id="gaRepick" data-i18n-title="change" title="Changer">
+                                <span class="material-icons close" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="selectContainer">
+                        <select is="emby-select" id="gaDuration" data-i18n-label="duration" label="Valable pendant">
+                            <option value="1" data-i18n="d1h">1 heure</option>
+                            <option value="6" data-i18n="d6h">6 heures</option>
+                            <option value="24" data-i18n="d1d">1 jour</option>
+                            <option value="48" data-i18n="d2d">2 jours</option>
+                            <option value="168" data-i18n="d7d">7 jours</option>
+                            <option value="720" data-i18n="d30d">30 jours</option>
+                            <option value="custom" data-i18n="dCustom">Jusqu'à une date précise…</option>
+                        </select>
+                    </div>
+                    <div class="inputContainer ga-hide" id="gaUntilField">
+                        <input is="emby-input" type="datetime-local" id="gaUntil" data-i18n-label="until" label="Date et heure d'expiration" />
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label>
+                            <input is="emby-checkbox" type="checkbox" id="gaMulti" />
+                            <span data-i18n="multi">Plusieurs personnes peuvent utiliser ce lien</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="multiHint">Sinon, le lien ne fonctionne qu'une fois : la première personne qui l'ouvre garde l'accès jusqu'à l'expiration.</div>
+                    </div>
+                    <div class="inputContainer ga-hide" id="gaViewersField">
+                        <input is="emby-input" type="number" id="gaViewers" min="0" max="1000" data-i18n-label="viewers" label="Spectateurs simultanés (vide = réglage par défaut, 0 = illimité)" />
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="gaNote" maxlength="120" data-i18n-label="note" label="Note (facultatif)" />
+                        <div class="fieldDescription" data-i18n="noteHint">Pour vous souvenir à qui vous l'avez envoyé.</div>
+                    </div>
+                    <div class="ga-actions">
+                        <button is="emby-button" type="button" class="raised button-submit" id="gaCreateBtn"><span data-i18n="create">Créer le lien</span></button>
+                        <button is="emby-button" type="button" class="raised button-cancel" id="gaCancel"><span data-i18n="cancel">Annuler</span></button>
+                    </div>
+                    <div class="fieldDescription" id="gaCreateStatus"></div>
+                </div>
+
+                <div class="ga-hide" id="gaDone">
+                    <h3 data-i18n="created">Lien créé</h3>
+                    <div class="inputContainer">
+                        <div class="ga-url">
+                            <input is="emby-input" type="text" id="gaDoneUrl" readonly />
+                            <button type="button" is="paper-icon-button-light" class="paper-icon-button-light" id="gaDoneCopy" data-i18n-title="copy" title="Copier">
+                                <span class="material-icons content_copy" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div class="fieldDescription" id="gaDoneNote"></div>
+                    </div>
+                    <div class="ga-actions">
+                        <button is="emby-button" type="button" class="raised button-submit" id="gaDoneClose"><span data-i18n="done">Terminé</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ Liens actifs ============ -->
+            <div class="verticalSection">
+                <h2 class="sectionTitle" data-i18n="activeLinks">Liens actifs</h2>
+                <div class="paperList" id="gaLive"></div>
+            </div>
+
+            <!-- ============ Historique ============ -->
+            <details class="verticalSection" id="gaHistoryBox">
+                <summary><span class="material-icons chevron_right" aria-hidden="true"></span><h2 class="sectionTitle"><span data-i18n="history">Historique</span> <span id="gaHistoryCount"></span></h2></summary>
+                <div class="paperList" id="gaHistory"></div>
+                <div class="ga-actions">
+                    <button is="emby-button" type="button" class="raised" id="gaPurge"><span data-i18n="purge">Vider l'historique</span></button>
+                </div>
+            </details>
+
+            <!-- ============ Réglages ============ -->
+            <form id="GuestAccessConfigForm">
+                <details class="verticalSection">
+                    <summary><span class="material-icons chevron_right" aria-hidden="true"></span><h2 class="sectionTitle" data-i18n="settings">Réglages</h2></summary>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="Enabled" /><span data-i18n="sEnabled">Autoriser la création de liens</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sEnabledHint">Désactivé, aucun nouveau lien ne peut être créé. Les liens déjà envoyés continuent de fonctionner jusqu'à leur expiration.</div>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label><input is="emby-checkbox" type="checkbox" id="OneUseDefault" /><span data-i18n="sOneUse">Nouveaux liens à usage unique par défaut</span></label>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="WatchPartyEnabled" /><span data-i18n="sParty">Autoriser les visionnages synchronisés</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sPartyHint">Option « Regarder ensemble » (SyncPlay) proposée par « Lien invité » dans le menu d'un titre.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="MaxConcurrentViewers" min="0" max="1000" data-i18n-label="sViewers" label="Spectateurs simultanés par lien partagé (0 = illimité)" />
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="MaxExpiryHours" min="1" max="8760" data-i18n-label="sMaxHours" label="Durée de validité maximale (heures)" />
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="url" id="PublicBaseUrlOverride" data-i18n-label="sPublicUrl" label="Adresse publique du serveur" />
+                        <div class="fieldDescription" data-i18n="sPublicUrlHint">Ex. https://jellyfin.example.com. À renseigner derrière un reverse proxy ; vide = l'adresse utilisée pour ouvrir ce tableau de bord.</div>
+                    </div>
+                    <h3 data-i18n="sPlayback">Lecture par les invités</h3>
+                    <div class="checkboxContainer">
+                        <label><input is="emby-checkbox" type="checkbox" id="AllowTranscoding" /><span data-i18n="sTranscode">Autoriser le transcodage</span></label>
+                    </div>
+                    <div class="inputContainer" id="GuestRemoteBitrateLimitField">
+                        <input is="emby-input" type="number" id="GuestRemoteBitrateLimitMbps" min="0" max="2000" data-i18n-label="sBitrate" label="Débit maximum hors réseau local (Mbit/s, 0 = réglage du serveur)" />
+                    </div>
+                    <div class="checkboxContainer">
+                        <label><input is="emby-checkbox" type="checkbox" id="AllowRemuxing" /><span data-i18n="sRemux">Autoriser le remuxage</span></label>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="GuestModeLockdownEnabled" /><span data-i18n="sLockdown">Interface simplifiée pour les invités</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sLockdownHint">Masque l'accueil, le menu et la recherche. Purement visuel : l'accès est restreint côté serveur dans tous les cas.</div>
+                    </div>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span data-i18n="save">Enregistrer</span></button>
+                </details>
+
+                <details class="verticalSection">
+                    <summary><span class="material-icons chevron_right" aria-hidden="true"></span><h2 class="sectionTitle" data-i18n="sharers">Qui peut partager</h2></summary>
+                    <div class="fieldDescription" data-i18n="sharersHint">Les administrateurs peuvent toujours partager. Un utilisateur ne peut partager que ce qu'il peut lui-même regarder, et ses liens s'arrêtent s'il perd ce droit.</div>
+                    <div class="checkboxContainer" style="margin-top:1em;">
+                        <label><input is="emby-checkbox" type="checkbox" id="AllowAllUsersToShare" /><span data-i18n="sAllUsers">Tous les utilisateurs</span></label>
+                    </div>
+                    <div id="SharingUsersField"><div id="SharingUsers"></div></div>
+                    <div class="inputContainer" style="margin-top:1em;">
+                        <input is="emby-input" type="number" id="MaxLinksPerUser" min="0" max="1000" data-i18n-label="sPerUser" label="Liens actifs maximum par utilisateur (0 = illimité)" />
+                    </div>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span data-i18n="save">Enregistrer</span></button>
+                </details>
+
+                <details class="verticalSection">
+                    <summary><span class="material-icons chevron_right" aria-hidden="true"></span><h2 class="sectionTitle" data-i18n="security">Sécurité</h2></summary>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="RequireAuthenticationForStreams" /><span data-i18n="sStreamAuth">Exiger une connexion pour lire les médias</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sStreamAuthHint">Recommandé. Sans cette option, Jellyfin laisse lire un fichier sans être connecté à qui devine son identifiant. Les applications Jellyfin ne sont pas concernées ; à décocher seulement pour un lecteur DLNA qui ne se connecte pas.</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="EnforceStreamAccessForAllUsers" /><span data-i18n="sStreamAll">Contrôler les droits de lecture de tous les utilisateurs</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sStreamAllHint">Les invités sont toujours contrôlés. Cette option applique aussi aux autres comptes leurs restrictions de bibliothèques, de contrôle parental et de tags lors de la lecture.</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="GuestPluginApiGuardEnabled" /><span data-i18n="sGuard">Interdire aux invités les autres plugins</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sGuardHint">Recommandé. Cochez ci-dessous un plugin à autoriser quand même (par exemple un plugin de saut d'intro).</div>
+                    </div>
+                    <div id="GuestAllowedPlugins" style="margin-left:2.5em;"></div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="KeepShareUrlForRecopy" /><span data-i18n="sKeep">Pouvoir recopier un lien actif</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sKeepHint">Décoché (plus sûr), un lien n'est affiché qu'à sa création : seule une empreinte est conservée.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="MaxFailedOpensPerAddress" min="0" max="10000" data-i18n-label="sFailed" label="Tentatives invalides avant ralentissement (par adresse, sur 10 min)" />
+                    </div>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span data-i18n="save">Enregistrer</span></button>
+                    <h3 style="margin-top:2em;" data-i18n="danger">Tout arrêter</h3>
+                    <div class="fieldDescription" data-i18n="dangerHint">Révoque tous les liens et supprime tous les comptes invités. À faire avant de désactiver le plugin (la désinstallation le fait d'elle-même).</div>
+                    <div class="ga-actions">
+                        <button is="emby-button" type="button" class="raised button-delete" id="gaRevokeAll"><span data-i18n="revokeAll">Révoquer tous les liens</span></button>
+                    </div>
+                </details>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '9c5420fc-3692-415b-8ced-752f36e8d923';
+            var root = document.querySelector('#GuestAccessConfigPage');
+            var page = root;
+            var links = [];
+            var userNames = {};
+            var sharingUserIds = [];
+            var picked = null;
+            var searchTimer = null;
+            var searchSeq = 0;
+            var config = {};
+
+            var I18N = {
+                fr: {
+                    title: 'Accès invités', newLink: 'Nouveau lien', disabledWarning: 'La création de liens est désactivée dans les réglages ci-dessous. Les liens déjà envoyés restent valides.',
+                    searchLabel: 'Que voulez-vous partager ?', searchHint: 'Film, série, saison, épisode, album, collection, playlist…', change: 'Changer',
+                    duration: 'Valable pendant', d1h: '1 heure', d6h: '6 heures', d1d: '1 jour', d2d: '2 jours', d7d: '7 jours', d30d: '30 jours', dCustom: "Jusqu'à une date précise…",
+                    until: "Date et heure d'expiration", multi: 'Plusieurs personnes peuvent utiliser ce lien',
+                    multiHint: "Sinon, le lien ne fonctionne qu'une fois : la première personne qui l'ouvre garde l'accès jusqu'à l'expiration.",
+                    viewers: 'Spectateurs simultanés (vide = réglage par défaut, 0 = illimité)', note: 'Note (facultatif)', noteHint: "Pour vous souvenir à qui vous l'avez envoyé.",
+                    create: 'Créer le lien', cancel: 'Annuler', created: 'Lien créé', copy: 'Copier', copied: 'Copié', done: 'Terminé',
+                    activeLinks: 'Liens actifs', history: 'Historique', purge: "Vider l'historique", settings: 'Réglages', save: 'Enregistrer',
+                    sEnabled: 'Autoriser la création de liens', sEnabledHint: "Désactivé, aucun nouveau lien ne peut être créé. Les liens déjà envoyés continuent de fonctionner jusqu'à leur expiration.",
+                    sOneUse: 'Nouveaux liens à usage unique par défaut', sParty: 'Autoriser les visionnages synchronisés',
+                    sPartyHint: "Option « Regarder ensemble » (SyncPlay) proposée par « Lien invité » dans le menu d'un titre.",
+                    sViewers: 'Spectateurs simultanés par lien partagé (0 = illimité)', sMaxHours: 'Durée de validité maximale (heures)',
+                    sPublicUrl: 'Adresse publique du serveur', sPublicUrlHint: "Ex. https://jellyfin.example.com. À renseigner derrière un reverse proxy ; vide = l'adresse utilisée pour ouvrir ce tableau de bord.",
+                    sPlayback: 'Lecture par les invités', sTranscode: 'Autoriser le transcodage', sBitrate: 'Débit maximum hors réseau local (Mbit/s, 0 = réglage du serveur)',
+                    sRemux: 'Autoriser le remuxage', sLockdown: 'Interface simplifiée pour les invités',
+                    sLockdownHint: "Masque l'accueil, le menu et la recherche. Purement visuel : l'accès est restreint côté serveur dans tous les cas.",
+                    sharers: 'Qui peut partager', sharersHint: "Les administrateurs peuvent toujours partager. Un utilisateur ne peut partager que ce qu'il peut lui-même regarder, et ses liens s'arrêtent s'il perd ce droit.",
+                    sAllUsers: 'Tous les utilisateurs', sPerUser: 'Liens actifs maximum par utilisateur (0 = illimité)',
+                    security: 'Sécurité', sStreamAuth: 'Exiger une connexion pour lire les médias',
+                    sStreamAuthHint: "Recommandé. Sans cette option, Jellyfin laisse lire un fichier sans être connecté à qui devine son identifiant. Les applications Jellyfin ne sont pas concernées ; à décocher seulement pour un lecteur DLNA qui ne se connecte pas.",
+                    sStreamAll: 'Contrôler les droits de lecture de tous les utilisateurs',
+                    sStreamAllHint: 'Les invités sont toujours contrôlés. Cette option applique aussi aux autres comptes leurs restrictions de bibliothèques, de contrôle parental et de tags lors de la lecture.',
+                    sGuard: 'Interdire aux invités les autres plugins', sGuardHint: "Recommandé. Cochez ci-dessous un plugin à autoriser quand même (par exemple un plugin de saut d'intro).",
+                    sKeep: 'Pouvoir recopier un lien actif', sKeepHint: "Décoché (plus sûr), un lien n'est affiché qu'à sa création : seule une empreinte est conservée.",
+                    sFailed: 'Tentatives invalides avant ralentissement (par adresse, sur 10 min)',
+                    danger: 'Tout arrêter', dangerHint: 'Révoque tous les liens et supprime tous les comptes invités. À faire avant de désactiver le plugin (la désinstallation le fait d\'elle-même).',
+                    revokeAll: 'Révoquer tous les liens', confirm: 'Confirmer ?',
+                    noLive: 'Aucun lien actif. Utilisez + ou « Lien invité » dans le menu d\'un titre.', noHistory: 'Aucun lien terminé.',
+                    noResult: 'Aucun résultat.', searching: 'Recherche…', creating: 'Création…',
+                    summary: '{live} actif(s) · {guests} invité(s) connecté(s)', nextExpiry: ' · prochaine expiration {when}',
+                    oneUse: 'Usage unique', multiUse: 'Plusieurs personnes', party: 'Regarder ensemble',
+                    opened: 'ouvert {n} fois', notOpened: 'pas encore ouvert', watching: '{n} en cours', maxN: 'max {n}', expires: 'expire {when}', ended: 'terminé {when}',
+                    extend: "Prolonger d'un jour", revoke: 'Révoquer', expired: 'Expiré', revoked: 'Révoqué', failed: 'Échec', retrying: 'nettoyage incomplet, nouvel essai automatique',
+                    by: 'par {name}', apiKey: 'clé API', deletedUser: 'utilisateur supprimé',
+                    keepNote: 'Copié dans le presse-papiers. Vous pourrez le recopier depuis la liste tant qu\'il est actif.',
+                    onceNote: 'Copié dans le presse-papiers. Il ne sera plus affiché : conservez-le.',
+                    pickFuture: 'Choisissez une date dans le futur.', tooLong: 'Durée supérieure au maximum autorisé ({n} h).',
+                    revokedAll: '{n} lien(s) révoqué(s).', purged: '{n} lien(s) retiré(s) de l\'historique.',
+                    noPlugins: 'Aucun autre plugin installé.', noUsers: 'Aucun utilisateur non administrateur.',
+                    inMin: 'dans {n} min', inH: 'dans {n} h', inD: 'dans {n} j', agoMin: 'il y a {n} min', agoH: 'il y a {n} h', agoD: 'il y a {n} j',
+                    types: { Movie: 'Film', Series: 'Série', Season: 'Saison', Episode: 'Épisode', Video: 'Vidéo', MusicVideo: 'Clip', Audio: 'Morceau', MusicAlbum: 'Album', MusicArtist: 'Artiste', AudioBook: 'Livre audio', Photo: 'Photo', PhotoAlbum: 'Album photo', Book: 'Livre', BoxSet: 'Collection', Playlist: 'Playlist', TvChannel: 'Chaîne TV' }
+                },
+                en: {
+                    title: 'Guest access', newLink: 'New link', disabledWarning: 'Creating links is turned off in the settings below. Links already sent keep working.',
+                    searchLabel: 'What do you want to share?', searchHint: 'Movie, series, season, episode, album, collection, playlist…', change: 'Change',
+                    duration: 'Valid for', d1h: '1 hour', d6h: '6 hours', d1d: '1 day', d2d: '2 days', d7d: '7 days', d30d: '30 days', dCustom: 'Until a specific date…',
+                    until: 'Expiry date and time', multi: 'Several people can use this link',
+                    multiHint: 'Otherwise the link works once: the first person to open it keeps access until it expires.',
+                    viewers: 'Simultaneous viewers (empty = default, 0 = unlimited)', note: 'Note (optional)', noteHint: 'To remember who you sent it to.',
+                    create: 'Create link', cancel: 'Cancel', created: 'Link created', copy: 'Copy', copied: 'Copied', done: 'Done',
+                    activeLinks: 'Active links', history: 'History', purge: 'Clear history', settings: 'Settings', save: 'Save',
+                    sEnabled: 'Allow creating links', sEnabledHint: 'When off, no new link can be created. Links already sent keep working until they expire.',
+                    sOneUse: 'New links are single use by default', sParty: 'Allow watching together',
+                    sPartyHint: '"Watch together" (SyncPlay) option offered by "Guest link" in a title\'s menu.',
+                    sViewers: 'Simultaneous viewers per shared link (0 = unlimited)', sMaxHours: 'Maximum validity (hours)',
+                    sPublicUrl: 'Public server address', sPublicUrlHint: 'E.g. https://jellyfin.example.com. Set it behind a reverse proxy; empty = the address used to open this dashboard.',
+                    sPlayback: 'Guest playback', sTranscode: 'Allow transcoding', sBitrate: 'Maximum bitrate outside the local network (Mbit/s, 0 = server setting)',
+                    sRemux: 'Allow remuxing', sLockdown: 'Simplified interface for guests',
+                    sLockdownHint: 'Hides home, menu and search. Cosmetic only: access is restricted on the server either way.',
+                    sharers: 'Who can share', sharersHint: 'Administrators can always share. A user can only share what they can watch themselves, and their links end if they lose this right.',
+                    sAllUsers: 'All users', sPerUser: 'Maximum active links per user (0 = unlimited)',
+                    security: 'Security', sStreamAuth: 'Require sign-in to play media',
+                    sStreamAuthHint: 'Recommended. Without it, Jellyfin lets anyone who guesses an item id play its file without signing in. Jellyfin apps are not affected; untick only for a DLNA player that does not sign in.',
+                    sStreamAll: 'Check playback rights for all users',
+                    sStreamAllHint: 'Guests are always checked. This also applies other accounts\' library, parental and tag restrictions to playback.',
+                    sGuard: 'Block other plugins for guests', sGuardHint: 'Recommended. Tick a plugin below to allow it anyway (an intro skipper, for example).',
+                    sKeep: 'Allow copying an active link again', sKeepHint: 'When off (safer), a link is only shown when created: only a fingerprint is kept.',
+                    sFailed: 'Invalid attempts before slowing down (per address, over 10 min)',
+                    danger: 'Stop everything', dangerHint: 'Revokes every link and removes every guest account. Do this before disabling the plugin (uninstalling does it by itself).',
+                    revokeAll: 'Revoke all links', confirm: 'Confirm?',
+                    noLive: 'No active link. Use + or "Guest link" in a title\'s menu.', noHistory: 'No finished link.',
+                    noResult: 'No results.', searching: 'Searching…', creating: 'Creating…',
+                    summary: '{live} active · {guests} guest(s) watching', nextExpiry: ' · next expiry {when}',
+                    oneUse: 'Single use', multiUse: 'Several people', party: 'Watch together',
+                    opened: 'opened {n} time(s)', notOpened: 'not opened yet', watching: '{n} watching', maxN: 'max {n}', expires: 'expires {when}', ended: 'ended {when}',
+                    extend: 'Extend by one day', revoke: 'Revoke', expired: 'Expired', revoked: 'Revoked', failed: 'Failed', retrying: 'cleanup incomplete, retried automatically',
+                    by: 'by {name}', apiKey: 'API key', deletedUser: 'deleted user',
+                    keepNote: 'Copied to the clipboard. You can copy it again from the list while it is active.',
+                    onceNote: 'Copied to the clipboard. It will not be shown again: keep it.',
+                    pickFuture: 'Pick a date in the future.', tooLong: 'Longer than the allowed maximum ({n} h).',
+                    revokedAll: '{n} link(s) revoked.', purged: '{n} link(s) removed from history.',
+                    noPlugins: 'No other plugin installed.', noUsers: 'No non-administrator user.',
+                    inMin: 'in {n} min', inH: 'in {n} h', inD: 'in {n} d', agoMin: '{n} min ago', agoH: '{n} h ago', agoD: '{n} d ago',
+                    types: { Movie: 'Movie', Series: 'Series', Season: 'Season', Episode: 'Episode', Video: 'Video', MusicVideo: 'Music video', Audio: 'Track', MusicAlbum: 'Album', MusicArtist: 'Artist', AudioBook: 'Audiobook', Photo: 'Photo', PhotoAlbum: 'Photo album', Book: 'Book', BoxSet: 'Collection', Playlist: 'Playlist', TvChannel: 'TV channel' }
+                }
+            };
+            var lang = /^fr/i.test(document.documentElement.getAttribute('lang') || navigator.language || '') ? 'fr' : 'en';
+            var L = I18N[lang];
+            function t(key, values) {
+                var s = L[key] !== undefined ? L[key] : (I18N.fr[key] || key);
+                Object.keys(values || {}).forEach(function (k) { s = s.replace('{' + k + '}', values[k]); });
+                return s;
+            }
+
+            var KIND_ICONS = ['movie', 'music_note', 'photo', 'menu_book', 'video_library', 'queue_music', 'folder', 'live_tv'];
+            var KIND_NAMES = ['Video', 'Music', 'Photo', 'Book', 'Collection', 'Playlist', 'Folder', 'LiveTv'];
+            var STATUS_NAMES = ['Pending', 'Active', 'Redeemed', 'Expired', 'Revoked', 'Failed', 'Redeeming'];
+
+            // Jellyfin answers PascalCase, some anonymous objects camelCase: read either.
+            function p(o, name) {
+                if (!o) { return undefined; }
+                if (o[name] !== undefined) { return o[name]; }
+                return o[name.charAt(0).toLowerCase() + name.slice(1)];
+            }
+            function esc(v) {
+                return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+            function $(sel) { return page.querySelector(sel); }
+            function show(el, visible) { (typeof el === 'string' ? $(el) : el).classList.toggle('ga-hide', !visible); }
+            function normalizeId(v) { return String(v || '').replace(/-/g, '').toLowerCase(); }
+            function kindIndex(kind) { return typeof kind === 'number' ? kind : Math.max(0, KIND_NAMES.indexOf(String(kind || ''))); }
+            function statusName(s) { return typeof s === 'number' ? STATUS_NAMES[s] : String(s || ''); }
+
+            function relative(value) {
+                var ms = new Date(value) - Date.now();
+                var m = Math.round(Math.abs(ms) / 60000);
+                var key = m < 60 ? 'Min' : (m < 2880 ? 'H' : 'D');
+                var n = key === 'Min' ? Math.max(m, 1) : (key === 'H' ? Math.round(m / 60) : Math.round(m / 1440));
+                return t((ms >= 0 ? 'in' : 'ago') + key, { n: n });
+            }
+            function fullDate(value) {
+                try { return new Date(value).toLocaleString(lang === 'fr' ? 'fr-FR' : undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(value); }
+            }
+
+            function api(type, path, body) {
+                var o = { type: type, url: ApiClient.getUrl(path), dataType: 'json' };
+                if (body !== undefined) { o.data = JSON.stringify(body); o.contentType = 'application/json'; }
+                return ApiClient.ajax(o);
+            }
+            function errorText(error, fallback) {
+                if (error && typeof error.json === 'function') {
+                    return error.json().then(function (b) { return p(b, 'Error') || fallback; }).catch(function () { return fallback; });
+                }
+                return Promise.resolve(fallback);
+            }
+            function toast(text) {
+                if (window.require) {
+                    try { window.require(['toast'], function (toastModule) { (toastModule.default || toastModule)(text); }); return; } catch (e) { /* fall through */ }
+                }
+                $('#gaSummary').textContent = text;
+            }
+
+            function copyText(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
+                }
+                return fallbackCopy(text);
+            }
+            function fallbackCopy(text) {
+                var a = document.createElement('textarea');
+                a.value = text; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.top = '-1000px';
+                document.body.appendChild(a); a.select();
+                try { document.execCommand('copy'); } catch (e) { /* best effort */ }
+                a.remove();
+                return Promise.resolve();
+            }
+
+            // A second click within a few seconds confirms; no browser dialog.
+            function confirmClick(button, action) {
+                if (button.getAttribute('data-armed') === '1') { button.removeAttribute('data-armed'); action(); return; }
+                var icon = button.querySelector('.material-icons');
+                var label = button.querySelector('span:not(.material-icons)');
+                var before = { icon: icon && icon.className, label: label && label.textContent, title: button.title };
+                button.setAttribute('data-armed', '1');
+                button.title = t('confirm');
+                if (icon) { icon.className = 'material-icons check ga-danger'; }
+                if (label) { label.textContent = t('confirm'); }
+                setTimeout(function () {
+                    if (button.getAttribute('data-armed') !== '1') { return; }
+                    button.removeAttribute('data-armed');
+                    button.title = before.title;
+                    if (icon) { icon.className = before.icon; }
+                    if (label) { label.textContent = before.label; }
+                }, 3500);
+            }
+
+            /* ---------- translation of the static markup ---------- */
+            function translate() {
+                Array.prototype.forEach.call(page.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+                Array.prototype.forEach.call(page.querySelectorAll('[data-i18n-title]'), function (el) { el.title = t(el.getAttribute('data-i18n-title')); });
+                Array.prototype.forEach.call(page.querySelectorAll('[data-i18n-label]'), function (el) {
+                    var text = t(el.getAttribute('data-i18n-label'));
+                    el.setAttribute('label', text);
+                    var box = el.closest('.inputContainer, .selectContainer');
+                    var label = box && box.querySelector('.inputLabel, .selectLabel');
+                    if (label) { label.textContent = text; }
+                });
+            }
+
+            /* ---------- links ---------- */
+            function isLive(r) { return p(r, 'IsLive') === true; }
+            function creatorName(r) {
+                return p(r, 'CreatedByUserName') || userNames[normalizeId(p(r, 'CreatedByUserId'))] || (p(r, 'CreatedByUserId') ? t('deletedUser') : t('apiKey'));
+            }
+
+            function row(r) {
+                var live = isLive(r);
+                var id = esc(p(r, 'Id'));
+                var note = p(r, 'Label');
+                var name = esc(p(r, 'ItemNameSnapshot') || p(r, 'ItemId')) + (note ? ' <span class="secondary">— ' + esc(note) + '</span>' : '');
+                var parts = [];
+                var details = [t('by', { name: creatorName(r) }) + ', ' + fullDate(p(r, 'CreatedAtUtc'))];
+                if (live) {
+                    parts.push(p(r, 'WatchParty') ? t('party') : (p(r, 'OneUse') ? t('oneUse') : t('multiUse') + (p(r, 'EffectiveMaxViewers') > 0 ? ' (' + t('maxN', { n: p(r, 'EffectiveMaxViewers') }) + ')' : '')));
+                    var opens = p(r, 'RedemptionCount') || 0;
+                    parts.push(opens ? t('opened', { n: opens }) : t('notOpened'));
+                    if (p(r, 'ActiveSessions')) { parts.push('<b>' + esc(t('watching', { n: p(r, 'ActiveSessions') })) + '</b>'); }
+                    parts.push(t('expires', { when: relative(p(r, 'ExpiresAtUtc')) }));
+                } else {
+                    var st = statusName(p(r, 'Status'));
+                    parts.push(st === 'Revoked' ? t('revoked') : (st === 'Failed' ? t('failed') : t('expired')));
+                    parts.push(fullDate(p(r, 'CreatedAtUtc')));
+                    if (p(r, 'RedemptionCount')) { parts.push(t('opened', { n: p(r, 'RedemptionCount') })); }
+                    if (p(r, 'CleanupError')) { parts.push('<span class="ga-danger">' + esc(t('retrying')) + '</span>'); }
+                }
+                details.push(t('expires', { when: fullDate(p(r, 'ExpiresAtUtc')) }));
+                if (p(r, 'GuestUserName')) { details.push(p(r, 'GuestUserName')); }
+                if (p(r, 'LastRedeemedAtUtc')) { details.push(fullDate(p(r, 'LastRedeemedAtUtc')) + (p(r, 'LastRedeemedFrom') ? ' · ' + p(r, 'LastRedeemedFrom') : '')); }
+
+                var buttons = '';
+                if (live) {
+                    if (p(r, 'ShareUrl')) {
+                        buttons += '<button type="button" is="paper-icon-button-light" class="paper-icon-button-light" data-act="copy" data-url="' + esc(p(r, 'ShareUrl')) + '" title="' + esc(t('copy')) + '"><span class="material-icons content_copy" aria-hidden="true"></span></button>';
+                    }
+                    buttons += '<button type="button" is="paper-icon-button-light" class="paper-icon-button-light" data-act="extend" data-id="' + id + '" title="' + esc(t('extend')) + '"><span class="material-icons more_time" aria-hidden="true"></span></button>';
+                    buttons += '<button type="button" is="paper-icon-button-light" class="paper-icon-button-light" data-act="revoke" data-id="' + id + '" title="' + esc(t('revoke')) + '"><span class="material-icons link_off" aria-hidden="true"></span></button>';
+                }
+
+                return '<div class="listItem listItem-border">'
+                    + '<span class="material-icons listItemIcon listItemIcon-transparent ' + KIND_ICONS[kindIndex(p(r, 'Kind'))] + '" aria-hidden="true"' + (live ? '' : ' style="opacity:.5"') + '></span>'
+                    + '<div class="listItemBody two-line" title="' + esc(details.join('\n')) + '">'
+                    + '<h3 class="listItemBodyText">' + name + '</h3>'
+                    + '<div class="listItemBodyText secondary">' + parts.map(function (x) { return x.indexOf('<') === 0 ? x : esc(x); }).join(' · ') + '</div>'
+                    + '</div>' + buttons + '</div>';
+            }
+
+            function render() {
+                var live = links.filter(isLive);
+                var ended = links.filter(function (r) { return !isLive(r); });
+                $('#gaLive').innerHTML = live.length ? live.map(row).join('') : '<div class="fieldDescription ga-empty">' + esc(t('noLive')) + '</div>';
+                $('#gaHistory').innerHTML = ended.length ? ended.map(row).join('') : '<div class="fieldDescription ga-empty">' + esc(t('noHistory')) + '</div>';
+                $('#gaHistoryCount').textContent = ended.length ? '(' + ended.length + ')' : '';
+                show('#gaPurge', ended.length > 0);
+            }
+
+            function loadLinks() {
+                return api('GET', 'GuestAccess/Admin/List').then(function (list) {
+                    links = (Array.isArray(list) ? list : []).sort(function (a, b) { return new Date(p(b, 'CreatedAtUtc')) - new Date(p(a, 'CreatedAtUtc')); });
+                    render();
+                });
+            }
+            function loadOverview() {
+                return api('GET', 'GuestAccess/Admin/Overview').then(function (o) {
+                    var text = t('summary', { live: p(o, 'Live'), guests: p(o, 'GuestSessions') });
+                    if (p(o, 'NextExpiryUtc')) { text += t('nextExpiry', { when: relative(p(o, 'NextExpiryUtc')) }); }
+                    $('#gaSummary').textContent = text;
+                    show('#gaDisabled', p(o, 'Enabled') === false);
+                }).catch(function () { /* optional */ });
+            }
+            function refresh() { return Promise.all([loadLinks(), loadOverview()]); }
+
+            function onListClick(e) {
+                var b = e.target.closest('[data-act]');
+                if (!b) { return; }
+                var id = b.getAttribute('data-id');
+                switch (b.getAttribute('data-act')) {
+                    case 'copy':
+                        copyText(b.getAttribute('data-url')).then(function () { toast(t('copied')); });
+                        break;
+                    case 'extend':
+                        api('POST', 'GuestAccess/Admin/Extend/' + id, { AddHours: 24 }).then(refresh).catch(function (err) {
+                            errorText(err, t('failed')).then(toast);
+                        });
+                        break;
+                    case 'revoke':
+                        confirmClick(b, function () { api('POST', 'GuestAccess/Admin/Revoke/' + id).then(refresh); });
+                        break;
+                }
+            }
+
+            /* ---------- new link ---------- */
+            function openCreate() {
+                show('#gaCreate', true); show('#gaPick', true); show('#gaOptions', false); show('#gaDone', false); show('#gaResults', false);
+                $('#gaQuery').value = ''; $('#gaNote').value = ''; $('#gaViewers').value = ''; $('#gaUntil').value = '';
+                $('#gaDuration').value = '24'; show('#gaUntilField', false);
+                $('#gaMulti').checked = config.OneUseDefault === false; show('#gaViewersField', $('#gaMulti').checked);
+                $('#gaCreateStatus').textContent = '';
+                picked = null;
+                $('#gaQuery').focus();
+            }
+            function closeCreate() { show('#gaCreate', false); }
+
+            function search() {
+                var term = $('#gaQuery').value.trim();
+                var list = $('#gaResults');
+                if (term.length < 2) { show(list, false); return; }
+                var seq = ++searchSeq;
+                ApiClient.getItems(ApiClient.getCurrentUserId(), {
+                    SearchTerm: term, Recursive: true, Limit: 20, EnableTotalRecordCount: false,
+                    IncludeItemTypes: 'Movie,Series,Season,Episode,Video,MusicVideo,Audio,MusicAlbum,MusicArtist,AudioBook,Photo,PhotoAlbum,Book,BoxSet,Playlist,TvChannel',
+                    Fields: 'ProductionYear,SeriesName,ParentIndexNumber,IndexNumber'
+                }).then(function (res) {
+                    if (seq !== searchSeq) { return; }
+                    var items = p(res, 'Items') || [];
+                    show(list, true);
+                    list.innerHTML = items.length ? items.map(function (it) {
+                        var tags = p(it, 'ImageTags') || {};
+                        var img = tags.Primary ? ApiClient.getScaledImageUrl(p(it, 'Id'), { type: 'Primary', maxHeight: 120, tag: tags.Primary }) : '';
+                        var type = p(it, 'Type');
+                        var extra = [L.types[type] || type];
+                        if (p(it, 'SeriesName')) { extra.push(p(it, 'SeriesName')); }
+                        if (type === 'Episode' && p(it, 'IndexNumber') != null) { extra.push('S' + (p(it, 'ParentIndexNumber') || '?') + 'E' + p(it, 'IndexNumber')); }
+                        if (p(it, 'ProductionYear')) { extra.push(p(it, 'ProductionYear')); }
+                        return '<button type="button" class="listItem listItem-button listItem-border" data-pick="' + esc(p(it, 'Id')) + '" data-name="' + esc(p(it, 'Name')) + '" data-meta="' + esc(extra.join(' · ')) + '" data-img="' + esc(img) + '" style="width:100%;text-align:left;">'
+                            + '<div class="ga-thumb" style="' + (img ? 'background-image:url(\'' + esc(img) + '\')' : '') + '"></div>'
+                            + '<div class="listItemBody two-line"><h3 class="listItemBodyText">' + esc(p(it, 'Name')) + '</h3><div class="listItemBodyText secondary">' + esc(extra.join(' · ')) + '</div></div></button>';
+                    }).join('') : '<div class="fieldDescription ga-empty">' + esc(t('noResult')) + '</div>';
+                });
+            }
+
+            function pick(b) {
+                picked = { id: b.getAttribute('data-pick') };
+                $('#gaPickedName').textContent = b.getAttribute('data-name');
+                $('#gaPickedType').textContent = b.getAttribute('data-meta');
+                var img = b.getAttribute('data-img');
+                $('#gaPickedThumb').style.backgroundImage = img ? 'url("' + img.replace(/"/g, '%22') + '")' : '';
+                show('#gaPick', false); show('#gaOptions', true);
+            }
+
+            function create() {
+                var status = $('#gaCreateStatus');
+                var hours = $('#gaDuration').value;
+                if (hours === 'custom') {
+                    var when = new Date($('#gaUntil').value);
+                    hours = Math.ceil((when - Date.now()) / 3600000);
+                    if (!(hours >= 1)) { status.textContent = t('pickFuture'); return; }
+                } else {
+                    hours = parseInt(hours, 10);
+                }
+                var max = config.MaxExpiryHours || 720;
+                if (hours > max) { status.textContent = t('tooLong', { n: max }); return; }
+                var multi = $('#gaMulti').checked;
+                var body = { ItemId: picked.id, ExpiryHours: hours, OneUse: !multi, Label: $('#gaNote').value };
+                if (multi && $('#gaViewers').value !== '') { body.MaxViewers = Math.max(0, parseInt($('#gaViewers').value, 10) || 0); }
+                var button = $('#gaCreateBtn');
+                button.disabled = true;
+                status.textContent = t('creating');
+                api('POST', 'GuestAccess/Admin/Create', body).then(function (res) {
+                    var url = p(res, 'ShareUrl');
+                    $('#gaDoneUrl').value = url;
+                    $('#gaDoneNote').textContent = config.KeepShareUrlForRecopy === false ? t('onceNote') : t('keepNote');
+                    show('#gaOptions', false); show('#gaDone', true);
+                    copyText(url);
+                    refresh();
+                }).catch(function (err) {
+                    errorText(err, t('failed')).then(function (text) { status.textContent = text; });
+                }).finally(function () { button.disabled = false; });
+            }
+
+            /* ---------- settings ---------- */
+            var CHECKS = ['Enabled', 'OneUseDefault', 'WatchPartyEnabled', 'AllowTranscoding', 'AllowRemuxing', 'GuestModeLockdownEnabled', 'AllowAllUsersToShare',
+                'RequireAuthenticationForStreams', 'EnforceStreamAccessForAllUsers', 'GuestPluginApiGuardEnabled', 'KeepShareUrlForRecopy'];
+            var NUMBERS = { MaxConcurrentViewers: [10, 0, 1000], MaxExpiryHours: [720, 1, 8760], GuestRemoteBitrateLimitMbps: [0, 0, 2000], MaxLinksPerUser: [20, 0, 1000], MaxFailedOpensPerAddress: [20, 0, 10000] };
+
+            function loadConfig() {
+                return ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                    config = cfg || {};
+                    CHECKS.forEach(function (k) { $('#' + k).checked = k === 'AllowAllUsersToShare' ? cfg[k] === true : cfg[k] !== false; });
+                    Object.keys(NUMBERS).forEach(function (k) { $('#' + k).value = cfg[k] == null ? NUMBERS[k][0] : cfg[k]; });
+                    $('#PublicBaseUrlOverride').value = cfg.PublicBaseUrlOverride || '';
+                    sharingUserIds = (cfg.SharingUserIds || []).map(normalizeId);
+                    syncFields();
+                });
+            }
+            function syncFields() {
+                show('#GuestRemoteBitrateLimitField', $('#AllowTranscoding').checked);
+                show('#SharingUsersField', !$('#AllowAllUsersToShare').checked);
+                show('#GuestAllowedPlugins', $('#GuestPluginApiGuardEnabled').checked);
+            }
+            function checkbox(cls, attr, id, label, checked) {
+                return '<div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" class="' + cls + '" ' + attr + '="' + esc(id) + '"' + (checked ? ' checked' : '') + ' /><span>' + esc(label) + '</span></label></div>';
+            }
+            function loadUsers() {
+                return ApiClient.getUsers().then(function (list) {
+                    var users = Array.isArray(list) ? list : [];
+                    userNames = {};
+                    users.forEach(function (u) { userNames[normalizeId(u.Id)] = u.Name; });
+                    var regular = users.filter(function (u) {
+                        var pol = u.Policy || {};
+                        return pol.IsAdministrator !== true && String(pol.AuthenticationProviderId || '').indexOf('GuestAuthenticationProvider') < 0;
+                    });
+                    $('#SharingUsers').innerHTML = regular.length
+                        ? regular.map(function (u) { return checkbox('ga-user', 'data-user', normalizeId(u.Id), u.Name, sharingUserIds.indexOf(normalizeId(u.Id)) >= 0); }).join('')
+                        : '<div class="fieldDescription">' + esc(t('noUsers')) + '</div>';
+                });
+            }
+            function loadPlugins() {
+                return api('GET', 'GuestAccess/Admin/Plugins').then(function (list) {
+                    var items = Array.isArray(list) ? list : [];
+                    $('#GuestAllowedPlugins').innerHTML = items.length
+                        ? items.map(function (pl) { return checkbox('ga-plugin', 'data-plugin', p(pl, 'Id'), p(pl, 'Name'), p(pl, 'AllowedForGuests')); }).join('')
+                        : '<div class="fieldDescription">' + esc(t('noPlugins')) + '</div>';
+                });
+            }
+            function collect(sel, attr) {
+                var boxes = page.querySelectorAll(sel);
+                if (!boxes.length) { return null; }
+                return Array.prototype.filter.call(boxes, function (b) { return b.checked; }).map(function (b) { return b.getAttribute(attr); });
+            }
+            function save(e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                    CHECKS.forEach(function (k) { cfg[k] = $('#' + k).checked; });
+                    Object.keys(NUMBERS).forEach(function (k) {
+                        var v = parseInt($('#' + k).value, 10);
+                        cfg[k] = Math.min(Math.max(isNaN(v) ? NUMBERS[k][0] : v, NUMBERS[k][1]), NUMBERS[k][2]);
+                    });
+                    cfg.PublicBaseUrlOverride = $('#PublicBaseUrlOverride').value.trim();
+                    var users = collect('.ga-user', 'data-user');
+                    if (users !== null) { cfg.SharingUserIds = users; sharingUserIds = users; }
+                    var plugins = collect('.ga-plugin', 'data-plugin');
+                    if (plugins !== null) { cfg.GuestAllowedPluginIds = plugins; }
+                    return ApiClient.updatePluginConfiguration(pluginId, cfg).then(function (result) {
+                        config = cfg;
+                        Dashboard.processPluginConfigurationUpdateResult(result);
+                        return refresh();
+                    });
+                }).finally(function () { Dashboard.hideLoadingMsg(); });
+                return false;
+            }
+
+            /* ---------- wiring ---------- */
+            $('#gaAdd').addEventListener('click', function () { if ($('#gaCreate').classList.contains('ga-hide')) { openCreate(); } else { closeCreate(); } });
+            $('#gaCancel').addEventListener('click', closeCreate);
+            $('#gaDoneClose').addEventListener('click', closeCreate);
+            $('#gaRepick').addEventListener('click', function () { show('#gaOptions', false); show('#gaPick', true); $('#gaQuery').focus(); });
+            $('#gaQuery').addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); });
+            $('#gaResults').addEventListener('click', function (e) { var b = e.target.closest('[data-pick]'); if (b) { pick(b); } });
+            $('#gaDuration').addEventListener('change', function () { show('#gaUntilField', this.value === 'custom'); });
+            $('#gaMulti').addEventListener('change', function () { show('#gaViewersField', this.checked); });
+            $('#gaCreateBtn').addEventListener('click', create);
+            $('#gaDoneCopy').addEventListener('click', function () { copyText($('#gaDoneUrl').value).then(function () { toast(t('copied')); }); });
+            $('#gaLive').addEventListener('click', onListClick);
+            $('#gaPurge').addEventListener('click', function () {
+                var b = this;
+                confirmClick(b, function () {
+                    api('POST', 'GuestAccess/Admin/Cleanup').then(function (res) { toast(t('purged', { n: parseInt(p(res, 'Removed'), 10) || 0 })); return refresh(); });
+                });
+            });
+            $('#gaRevokeAll').addEventListener('click', function () {
+                var b = this;
+                confirmClick(b, function () {
+                    Dashboard.showLoadingMsg();
+                    api('POST', 'GuestAccess/Admin/RevokeAll').then(function (res) { toast(t('revokedAll', { n: parseInt(p(res, 'Revoked'), 10) || 0 })); return refresh(); })
+                        .finally(function () { Dashboard.hideLoadingMsg(); });
+                });
+            });
+            ['AllowTranscoding', 'AllowAllUsersToShare', 'GuestPluginApiGuardEnabled'].forEach(function (k) { $('#' + k).addEventListener('change', syncFields); });
+            $('#GuestAccessConfigForm').addEventListener('submit', save);
+
+            root.addEventListener('pageshow', function () {
+                page = this;
+                translate();
+                Dashboard.showLoadingMsg();
+                loadConfig()
+                    .then(function () { return Promise.all([loadUsers(), loadPlugins()]); })
+                    .then(refresh)
+                    .finally(function () { Dashboard.hideLoadingMsg(); });
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>
