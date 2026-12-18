@@ -28,9 +28,13 @@ jobs:
 
       - name: Read the version from the tag
         run: |
+          # Accepts v1.2.3.4, 1.2.3.4, v1-2-3-4 or v1_2_3_4.
           VERSION="${TAG#v}"
+          VERSION="${VERSION#V}"
+          VERSION="${VERSION//-/.}"
+          VERSION="${VERSION//_/.}"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "The release tag must look like v1.2.3.4 (got $TAG)." >&2
+            echo "The release tag must look like v1.2.3.4 or v1-2-3-4 (got $TAG)." >&2
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
