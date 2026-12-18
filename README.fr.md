@@ -17,6 +17,7 @@ Aucun compte à créer, rien d'autre de visible sur votre serveur, tout est nett
 - **Aucun compte pour l'invité** : il ouvre le lien et arrive sur le titre, déjà connecté.
 - **Usage unique ou partagé** : un lien peut servir à une seule personne, ou à toutes celles à qui vous l'envoyez, avec une limite facultative de spectateurs simultanés.
 - **Regarder ensemble** : les invités peuvent rejoindre un groupe SyncPlay avec vous et suivre votre lecture.
+- **En un clic depuis un titre** : un bouton de partage se trouve à côté de lecture et favori sur la page de chaque film, série, saison, épisode ou collection.
 - **Tout dans le tableau de bord** : créer, copier, prolonger et révoquer des liens, voir qui regarde, et régler chaque option depuis le tableau de bord de Jellyfin.
 - **Confinement côté serveur** : un invité n'accède qu'à ce que vous avez partagé, quelle que soit l'application utilisée.
 - **Nettoyage automatique** : à l'expiration ou à la révocation d'un lien, le compte temporaire, ses appareils et ses accès sont supprimés.
@@ -51,7 +52,7 @@ Nécessite **Jellyfin 12.4 ou plus récent**. Fonctionne avec l'image Docker off
 
 ### Créer un lien
 
-- **Depuis un titre** : ouvrez le menu **⋯** d'un film, d'une série, d'un album… et choisissez **Lien invité**. Choisissez la durée de validité, si plusieurs personnes peuvent l'utiliser, et éventuellement **Regarder ensemble**.
+- **Depuis un titre** : cliquez sur le bouton de partage de sa page, ou ouvrez le menu **⋯** d'un film, d'une série, d'un album… et choisissez **Lien invité**. Choisissez la durée de validité, si plusieurs personnes peuvent l'utiliser, et éventuellement **Regarder ensemble**.
 - **Depuis le tableau de bord** : **Tableau de bord → GuestAccess → +**, cherchez un titre, choisissez la durée et les options, ajoutez une note facultative (pour vous souvenir à qui il est destiné) et cliquez sur **Créer le lien**.
 
 Le lien est copié dans le presse-papiers. Envoyez-le comme vous voulez.

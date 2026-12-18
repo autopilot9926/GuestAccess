@@ -22,6 +22,7 @@ No account to create, nothing else on your server to see, everything cleaned up 
 - **No account for the guest**: they open the link and land on the title, already signed in.
 - **Single use or shared**: a link can work for one person, or for everyone you send it to, with an optional limit of simultaneous viewers.
 - **Watch together**: guests can join a SyncPlay group with you and follow your playback.
+- **One click from any title**: a share button sits next to play and favourite on every movie, series, season, episode or collection page.
 - **Everything in the dashboard**: create, copy, extend and revoke links, see who is watching, and adjust every setting from Jellyfin's dashboard.
 - **Confined on the server**: a guest can only reach what you shared, whatever app or tool they use.
 - **Automatic cleanup**: when a link expires or is revoked, the temporary account, its devices and its access are removed.
@@ -56,7 +57,7 @@ Requires **Jellyfin 12.4 or later**. Works with the official Docker image, the l
 
 ### Create a link
 
-- **From a title**: open the **⋯** menu of a movie, series, album… and choose **Guest link**. Pick how long it stays valid, whether several people may use it, and optionally **Watch together**.
+- **From a title**: click the share button on its page, or open the **⋯** menu of a movie, series, album… and choose **Guest link**. Pick how long it stays valid, whether several people may use it, and optionally **Watch together**.
 - **From the dashboard**: **Dashboard → GuestAccess → +**, search for a title, choose the duration and options, add an optional note (to remember who it is for) and click **Create link**.
 
 The link is copied to your clipboard. Send it however you like.

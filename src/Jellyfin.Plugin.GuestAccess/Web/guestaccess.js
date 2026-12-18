@@ -2,11 +2,12 @@
     var pluginId = '9c5420fc-3692-415b-8ced-752f36e8d923';
     var copyLabel = 'Copy Stream URL';
     var actionLabel = isFrench() ? 'Lien invité' : 'Guest link';
-    var clientVersion = '1.0.0.0';
+    var clientVersion = '1.1.0.0';
     var allowedItemStorageKey = 'guestaccess.allowedItemId';
     var guestClassName = 'guestaccess-guest';
     var hiddenAttr = 'data-guestaccess-hidden';
     var injectedAttr = 'data-guestaccess-injected';
+    var detailButtonClass = 'btnGuestAccessShare';
     var configPromise = null;
     var configPromiseUserId = null;
     var shareOptionsPromise = null;
@@ -256,6 +257,7 @@
         await applyGuestLockdown();
         await hideShareTagsFromNonAdmins();
         await scanForMoreMenuActions();
+        await ensureDetailShareButton();
     }
 
     function apiGet(path) {
@@ -764,6 +766,70 @@
         appendActionSection(container, itemId);
     }
 
+    /**
+     * Puts a "Guest link" button on the page of a shareable title, next to play,
+     * played and favourite, so a link can be made without opening the menu. Built
+     * like Jellyfin's own detail buttons, shown only to someone allowed to share and
+     * only for what can be shared; the server decides again when the link is made.
+     */
+    async function ensureDetailShareButton() {
+        var existing = document.querySelectorAll('.' + detailButtonClass);
+        var options = await getShareOptions();
+        var itemId = detailRouteItemId();
+        var container = itemId ? visibleDetailButtons() : null;
+        var shareable = !!container && canShare(options) && options.Enabled !== false && isShareableItem(itemId) === true;
+
+        Array.prototype.forEach.call(existing, function (button) {
+            if (!shareable || button.parentNode !== container || button.getAttribute('data-item-id') !== itemId) {
+                button.remove();
+            }
+        });
+
+        if (!shareable || container.querySelector('.' + detailButtonClass)) {
+            return;
+        }
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'button-flat detailButton emby-button ' + detailButtonClass;
+        button.setAttribute('data-item-id', itemId);
+        button.setAttribute(injectedAttr, '1');
+        button.title = actionLabel;
+        button.setAttribute('aria-label', actionLabel);
+        var content = document.createElement('div');
+        content.className = 'detailButton-content';
+        var icon = document.createElement('span');
+        icon.className = 'material-icons detailButton-icon share';
+        icon.setAttribute('aria-hidden', 'true');
+        content.appendChild(icon);
+        button.appendChild(content);
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            createGuestLink(button.getAttribute('data-item-id'));
+        });
+
+        container.insertBefore(button, container.querySelector('.btnMoreCommands'));
+    }
+
+    /** The item id of the details page being shown, if any. */
+    function detailRouteItemId() {
+        var match = /^#!?\/details\?(?:.*&)?id=([0-9a-f-]{32,36})/i.exec(location.hash || '');
+        return match && isItemGuid(match[1]) ? match[1].replace(/-/g, '').toLowerCase() : null;
+    }
+
+    /** The button row of the details page on screen: Jellyfin keeps earlier pages, hidden, in the DOM. */
+    function visibleDetailButtons() {
+        var rows = document.querySelectorAll('.mainDetailButtons');
+        for (var i = 0; i < rows.length; i++) {
+            if (rows[i].offsetParent !== null) {
+                return rows[i];
+            }
+        }
+
+        return null;
+    }
+
     function removeInjectedActions() {
         Array.prototype.forEach.call(document.querySelectorAll('[' + injectedAttr + '="1"]'), function (node) {
             node.remove();
@@ -881,13 +947,8 @@
      * the DOM. This is the web UI only - the tag is still in the API payload.
      */
     async function hideShareTagsFromNonAdmins() {
-        // Deliberately only skipped for a confirmed administrator. If the lookup
-        // failed we do not know who this is, and the safe answer is to hide.
-        var user = await getCurrentUser();
-        if (isAdministrator(user)) {
-            return;
-        }
-
+        // The share tags are plumbing, meaningless on a title's page, so they are
+        // hidden from everyone; administrators manage links from the dashboard.
         stripShareTagChips();
         hideShareTagFilters();
     }
