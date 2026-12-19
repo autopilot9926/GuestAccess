@@ -28,6 +28,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // have run, so adding to the collection here is in time.
         serviceCollection.AddSingleton<GuestPluginApiGuard>();
         serviceCollection.Configure<MvcOptions>(options => options.Filters.AddService<GuestPluginApiGuard>());
+        serviceCollection.AddSingleton<StreamGrantStore>();
         serviceCollection.AddSingleton<StreamAccessGuard>();
         serviceCollection.Configure<MvcOptions>(options => options.Filters.AddService<StreamAccessGuard>());
 

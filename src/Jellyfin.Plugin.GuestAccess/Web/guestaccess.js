@@ -2,7 +2,7 @@
     var pluginId = '9c5420fc-3692-415b-8ced-752f36e8d923';
     var copyLabel = 'Copy Stream URL';
     var actionLabel = isFrench() ? 'Lien invité' : 'Guest link';
-    var clientVersion = '1.1.0.0';
+    var clientVersion = '1.2.0.0';
     var allowedItemStorageKey = 'guestaccess.allowedItemId';
     var guestClassName = 'guestaccess-guest';
     var hiddenAttr = 'data-guestaccess-hidden';

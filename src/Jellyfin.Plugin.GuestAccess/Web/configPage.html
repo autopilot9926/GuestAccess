@@ -190,7 +190,7 @@
                     <summary><span class="material-icons chevron_right" aria-hidden="true"></span><h2 class="sectionTitle" data-i18n="security">Sécurité</h2></summary>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label><input is="emby-checkbox" type="checkbox" id="RequireAuthenticationForStreams" /><span data-i18n="sStreamAuth">Exiger une connexion pour lire les médias</span></label>
-                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sStreamAuthHint">Recommandé. Sans cette option, Jellyfin laisse lire un fichier sans être connecté à qui devine son identifiant. Les applications Jellyfin ne sont pas concernées ; à décocher seulement pour un lecteur DLNA qui ne se connecte pas.</div>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="sStreamAuthHint">Recommandé. Sans cette option, Jellyfin laisse lire un fichier sans être connecté à qui devine son identifiant. Les applications qui lisent sans renvoyer leur jeton, comme Android TV, sont reconnues automatiquement. À décocher seulement pour un lecteur DLNA qui ne se connecte jamais.</div>
                     </div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label><input is="emby-checkbox" type="checkbox" id="EnforceStreamAccessForAllUsers" /><span data-i18n="sStreamAll">Contrôler les droits de lecture de tous les utilisateurs</span></label>
@@ -252,7 +252,7 @@
                     sharers: 'Qui peut partager', sharersHint: "Les administrateurs peuvent toujours partager. Un utilisateur ne peut partager que ce qu'il peut lui-même regarder, et ses liens s'arrêtent s'il perd ce droit.",
                     sAllUsers: 'Tous les utilisateurs', sPerUser: 'Liens actifs maximum par utilisateur (0 = illimité)',
                     security: 'Sécurité', sStreamAuth: 'Exiger une connexion pour lire les médias',
-                    sStreamAuthHint: "Recommandé. Sans cette option, Jellyfin laisse lire un fichier sans être connecté à qui devine son identifiant. Les applications Jellyfin ne sont pas concernées ; à décocher seulement pour un lecteur DLNA qui ne se connecte pas.",
+                    sStreamAuthHint: "Recommandé. Sans cette option, Jellyfin laisse lire un fichier sans être connecté à qui devine son identifiant. Les applications qui lisent sans renvoyer leur jeton, comme Android TV, sont reconnues automatiquement. À décocher seulement pour un lecteur DLNA qui ne se connecte jamais.",
                     sStreamAll: 'Contrôler les droits de lecture de tous les utilisateurs',
                     sStreamAllHint: 'Les invités sont toujours contrôlés. Cette option applique aussi aux autres comptes leurs restrictions de bibliothèques, de contrôle parental et de tags lors de la lecture.',
                     sGuard: 'Interdire aux invités les autres plugins', sGuardHint: "Recommandé. Cochez ci-dessous un plugin à autoriser quand même (par exemple un plugin de saut d'intro).",
@@ -295,7 +295,7 @@
                     sharers: 'Who can share', sharersHint: 'Administrators can always share. A user can only share what they can watch themselves, and their links end if they lose this right.',
                     sAllUsers: 'All users', sPerUser: 'Maximum active links per user (0 = unlimited)',
                     security: 'Security', sStreamAuth: 'Require sign-in to play media',
-                    sStreamAuthHint: 'Recommended. Without it, Jellyfin lets anyone who guesses an item id play its file without signing in. Jellyfin apps are not affected; untick only for a DLNA player that does not sign in.',
+                    sStreamAuthHint: 'Recommended. Without it, Jellyfin lets anyone who guesses an item id play its file without signing in. Apps that play without resending their token, such as Android TV, are recognised automatically. Untick only for a DLNA player that never signs in.',
                     sStreamAll: 'Check playback rights for all users',
                     sStreamAllHint: 'Guests are always checked. This also applies other accounts\' library, parental and tag restrictions to playback.',
                     sGuard: 'Block other plugins for guests', sGuardHint: 'Recommended. Tick a plugin below to allow it anyway (an intro skipper, for example).',
