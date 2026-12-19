@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/autopilot9926/GuestAccess/main/logo.png",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "- Fixed direct play in Jellyfin for Android TV and external players, which were refused and fell back to ffmpeg. - Streams opened without a token are accepted only from the same network, for a title just offered to a signed-in user.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/autopilot9926/GuestAccess/releases/download/v1.2.0.0/guestaccess_1.2.0.0.zip",
+        "checksum": "78ae774d31b377112e9a9e36ccaa9edd",
+        "timestamp": "2026-12-19T21:22:34Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "- New share button on the page of every movie, series, season, episode and collection: create a guest link in one click. - Share tags are no longer shown on title pages.",
         "targetAbi": "12.4.0.0",
