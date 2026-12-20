@@ -9,6 +9,30 @@
     "imageUrl": "https://raw.githubusercontent.com/autopilot9926/GuestAccess/main/logo.png",
     "versions": [
       {
+        "version": "1.3.1.12",
+        "changelog": "- New logo, in the same style as the other plugins.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/autopilot9926/GuestAccess/releases/download/v1.3.1/guestaccess_1.3.1.12.zip",
+        "checksum": "396e0cebb1eb36543710ee8f2dcac987",
+        "timestamp": "2026-12-20T22:47:14Z"
+      },
+      {
+        "version": "1.3.1.11",
+        "changelog": "- New logo, in the same style as the other plugins.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/autopilot9926/GuestAccess/releases/download/v1.3.1/guestaccess_1.3.1.11.zip",
+        "checksum": "c760b5022b884b43ca8db7f85d58a4a1",
+        "timestamp": "2026-12-20T22:47:14Z"
+      },
+      {
+        "version": "1.3.1.10",
+        "changelog": "- New logo, in the same style as the other plugins.",
+        "targetAbi": "10.10.0.0",
+        "sourceUrl": "https://github.com/autopilot9926/GuestAccess/releases/download/v1.3.1/guestaccess_1.3.1.10.zip",
+        "checksum": "6989c486a39093bd66a34d05612dce0f",
+        "timestamp": "2026-12-20T22:47:14Z"
+      },
+      {
         "version": "1.3.0.12",
         "changelog": "- Now works with Jellyfin 10.10, 10.11 and 12.x: the catalog offers each server the build made for it. - Includes the direct play fix for Jellyfin for Android TV and external players.",
         "targetAbi": "12.0.0.0",
