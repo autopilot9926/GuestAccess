@@ -1,7 +1,4 @@
 using Jellyfin.Data.Queries;
-using Jellyfin.Database.Implementations.Entities;
-using Jellyfin.Database.Implementations.Entities.Security;
-using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.GuestAccess.Models;
 using Jellyfin.Plugin.GuestAccess.Services;
 using MediaBrowser.Controller.Devices;

@@ -1,0 +1,17 @@
+# For JPRM, Jellyfin's packaging tool, which handles one generation at a time: this is the one for 12.x.
+# The releases are made by build/package.sh, which builds the three generations.
+name: "GuestAccess"
+guid: "9c5420fc-3692-415b-8ced-752f36e8d923"
+version: "1.3.0.12"
+targetAbi: "12.0.0.0"
+framework: "net10.0"
+owner: "autopilot9926"
+overview: "Secure, expiring guest links: share one title without creating an account."
+description: >
+  Share a movie, a series, a season, music, photos, a collection, a playlist or a Live TV channel with a link
+  that expires. The guest needs no account and is confined, on the server, to what was shared.
+category: "General"
+artifacts:
+  - "Jellyfin.Plugin.GuestAccess.dll"
+changelog: >
+  Builds for Jellyfin 10.10, 10.11 and 12.x.

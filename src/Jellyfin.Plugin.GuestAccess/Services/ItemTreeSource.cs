@@ -98,7 +98,7 @@ public sealed class ItemTreeSource : IItemTreeSource
         {
             // Every version, local ("Film - 4K.mkv" beside "Film.mkv") or linked, the
             // primary included when the item shared is one of the others.
-            companions.AddRange(video.GetAllVersions().Where(version => version is not null && !version.Id.Equals(video.Id)));
+            companions.AddRange(Compat.JellyfinCompat.GetOtherVersions(video, _libraryManager));
         }
 
         companions.AddRange(item.GetExtras());

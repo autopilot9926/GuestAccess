@@ -4,8 +4,6 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Jellyfin.Data;
-using Jellyfin.Database.Implementations.Entities;
-using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.GuestAccess.Services;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;

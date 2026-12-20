@@ -7,9 +7,6 @@ using System.Threading.Tasks;
 using Jellyfin.Data;
 using Jellyfin.Data.Enums;
 using Jellyfin.Data.Queries;
-using Jellyfin.Database.Implementations.Entities;
-using Jellyfin.Database.Implementations.Entities.Security;
-using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.GuestAccess.Models;
 using MediaBrowser.Controller.Devices;
 using MediaBrowser.Controller.Entities;
@@ -353,7 +350,7 @@ public sealed class JellyfinGuestUserService
         }
 
         var removed = 0;
-        var orphans = _userManager.GetUsers()
+        var orphans = Compat.JellyfinCompat.ListUsers(_userManager)
             .Where(user => string.Equals(user.AuthenticationProviderId, GuestAuthenticationProvider.ProviderId, StringComparison.Ordinal)
                 && !keepIds.Contains(user.Id)
                 && !keepNames.Contains(user.Username))

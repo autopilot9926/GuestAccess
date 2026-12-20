@@ -3,7 +3,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.GuestAccess.Models;
 using Jellyfin.Plugin.GuestAccess.Security;
 using Jellyfin.Plugin.GuestAccess.Storage;

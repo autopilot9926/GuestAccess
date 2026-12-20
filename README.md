@@ -8,7 +8,7 @@ No account to create, nothing else on your server to see, everything cleaned up 
 </p>
 
 <p align="center">
-<img alt="Jellyfin 12.4+" src="https://img.shields.io/badge/Jellyfin-12.4%2B-00a4dc">
+<img alt="Jellyfin 10.10 to 12.4+" src="https://img.shields.io/badge/Jellyfin-10.10%20to%2012.4%2B-00a4dc">
 <img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue">
 </p>
 
@@ -51,7 +51,7 @@ No account to create, nothing else on your server to see, everything cleaned up 
 3. Restart Jellyfin when asked (**Dashboard → Restart**).
 4. Reload the web client once. **GuestAccess** now appears in the dashboard menu, and **Guest link** in the **⋯** menu of every title.
 
-Requires **Jellyfin 12.4 or later**. Works with the official Docker image, the linuxserver.io image and regular installs, including behind a reverse proxy or with a base URL.
+Works with **Jellyfin 10.10, 10.11 and 12.x** (tested with 10.10.7, 10.11.0, 10.11.11, 12.0 and 12.4): the catalog offers the build that suits your server by itself. Works with the official Docker image, the linuxserver.io image and regular installs, including behind a reverse proxy or with a base URL.
 
 ## Usage
 

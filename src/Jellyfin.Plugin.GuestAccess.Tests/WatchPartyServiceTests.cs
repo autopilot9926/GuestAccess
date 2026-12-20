@@ -1,6 +1,5 @@
 using System.Net;
 using System.Security.Claims;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.GuestAccess.Models;
 using Jellyfin.Plugin.GuestAccess.Services;
 using MediaBrowser.Controller.Library;

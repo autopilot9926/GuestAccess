@@ -125,12 +125,12 @@ public sealed class WatchPartyService
             name = name[..120];
         }
 
-        var group = _syncPlayManager.NewGroup(hostSession, new NewGroupRequest(name), cancellationToken);
+        var groupId = Compat.JellyfinCompat.NewGroup(_syncPlayManager, hostSession, name, cancellationToken);
         _logger.LogInformation(
             "GuestAccess: opened SyncPlay group {GroupId} for a watch party hosted by session {SessionId}.",
-            group.GroupId,
+            groupId,
             hostSession.Id);
-        return group.GroupId;
+        return groupId;
     }
 
     /// <summary>Puts a guest's own session into their party's group.</summary>
@@ -159,7 +159,7 @@ public sealed class WatchPartyService
         // Asked as the guest: Jellyfin answers null when the group's queue holds
         // anything the guest cannot open, which is the check JoinGroup makes too.
         // Asking first lets the guest be told why instead of being silently refused.
-        if (_syncPlayManager.GetGroup(session, groupId) is null)
+        if (!Compat.JellyfinCompat.CanSeeGroup(_syncPlayManager, session, groupId))
         {
             return WatchPartyJoinResult.NotShared;
         }
@@ -197,7 +197,7 @@ public sealed class WatchPartyService
         try
         {
             var probe = new SessionInfo(_sessionManager, _logger) { UserId = hostUserId.Value };
-            return _syncPlayManager.GetGroup(probe, groupId) is not null;
+            return Compat.JellyfinCompat.CanSeeGroup(_syncPlayManager, probe, groupId);
         }
         catch (Exception ex)
         {

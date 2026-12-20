@@ -7,6 +7,10 @@ Partagez un titre avec n'importe qui grâce à un lien qui expire.<br>
 Aucun compte à créer, rien d'autre de visible sur votre serveur, tout est nettoyé automatiquement.
 </p>
 
+<p align="center">
+<img alt="Jellyfin 10.10 à 12.4+" src="https://img.shields.io/badge/Jellyfin-10.10%20%C3%A0%2012.4%2B-00a4dc">
+</p>
+
 <p align="center"><a href="README.md">Read in English</a></p>
 
 ---
@@ -46,7 +50,7 @@ Aucun compte à créer, rien d'autre de visible sur votre serveur, tout est nett
 3. Redémarrez Jellyfin quand il le demande (**Tableau de bord → Redémarrer**).
 4. Rechargez une fois le client web. **GuestAccess** apparaît dans le menu du tableau de bord, et **Lien invité** dans le menu **⋯** de chaque titre.
 
-Nécessite **Jellyfin 12.4 ou plus récent**. Fonctionne avec l'image Docker officielle, l'image linuxserver.io et les installations classiques, y compris derrière un reverse proxy ou avec une URL de base.
+Fonctionne avec **Jellyfin 10.10, 10.11 et 12.x** (testé avec 10.10.7, 10.11.0, 10.11.11, 12.0 et 12.4) : le catalogue propose de lui-même la version adaptée à votre serveur. Fonctionne avec l'image Docker officielle, l'image linuxserver.io et les installations classiques, y compris derrière un reverse proxy ou avec une URL de base.
 
 ## Utilisation
 

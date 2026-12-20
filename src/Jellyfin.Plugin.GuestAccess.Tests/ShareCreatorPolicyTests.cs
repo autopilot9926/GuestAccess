@@ -1,6 +1,4 @@
 using Jellyfin.Data;
-using Jellyfin.Database.Implementations.Entities;
-using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.GuestAccess.Configuration;
 using Jellyfin.Plugin.GuestAccess.Models;
 using Jellyfin.Plugin.GuestAccess.Security;

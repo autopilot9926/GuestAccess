@@ -20,4 +20,4 @@ jobs:
         run: dotnet test src/Jellyfin.Plugin.GuestAccess.Tests -c Release
 
       - name: Build
-        run: dotnet build src/Jellyfin.Plugin.GuestAccess -c Release
+        run: dotnet build src/Jellyfin.Plugin.GuestAccess -c Release  # all three generations

@@ -1,8 +1,8 @@
 name: Release
 
-# Publishing a GitHub release tagged vX.Y.Z.W builds the plugin, attaches the zip
-# to that release and adds the version to manifest.json, which is what Jellyfin
-# reads from the repository URL.
+# Publishing a GitHub release tagged vX.Y.Z builds the plugin for each generation of Jellyfin,
+# attaches the zips to that release and adds the versions to manifest.json, which is what
+# Jellyfin reads from the repository URL.
 on:
   release:
     types: [published]
@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      NOTES: ${{ github.event.release.body }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,65 +28,27 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Read the version from the tag
-        run: |
-          # Accepts v1.2.3.4, 1.2.3.4, v1-2-3-4 or v1_2_3_4.
-          VERSION="${TAG#v}"
-          VERSION="${VERSION#V}"
-          VERSION="${VERSION//-/.}"
-          VERSION="${VERSION//_/.}"
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "The release tag must look like v1.2.3.4 or v1-2-3-4 (got $TAG)." >&2
-            exit 1
-          fi
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-
       - name: Test
         run: dotnet test src/Jellyfin.Plugin.GuestAccess.Tests -c Release
-
-      - name: Build
-        run: >
-          dotnet build src/Jellyfin.Plugin.GuestAccess -c Release
-          -p:Version="$VERSION" -p:AssemblyVersion="$VERSION" -p:FileVersion="$VERSION"
 
       - name: Package
         run: |
           set -euo pipefail
-          TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          ZIP="guestaccess_${VERSION}.zip"
-          mkdir -p pkg
-          cp src/Jellyfin.Plugin.GuestAccess/bin/Release/net10.0/Jellyfin.Plugin.GuestAccess.dll pkg/
-          cp logo.png pkg/
-          jq --arg v "$VERSION" --arg ts "$TS" '.version = $v | .timestamp = $ts' \
-            src/Jellyfin.Plugin.GuestAccess/meta.json > pkg/meta.json
-          (cd pkg && zip -X -q "../$ZIP" Jellyfin.Plugin.GuestAccess.dll meta.json logo.png)
-          {
-            echo "ZIP=$ZIP"
-            echo "TS=$TS"
-            echo "MD5=$(md5sum "$ZIP" | cut -d' ' -f1)"
-          } >> "$GITHUB_ENV"
+          CHANGELOG=$(printf '%s' "${NOTES:-}" | tr '\r\n' '  ' | sed -E 's/ +/ /g; s/^ //; s/ $//')
+          bash build/package.sh "${TAG#v}" "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}" "${CHANGELOG:-GuestAccess ${TAG#v}.}"
 
-      - name: Attach the zip to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" "$ZIP" --clobber
+      - name: Attach the zips to the release
+        run: gh release upload "$TAG" pkg/*.zip --clobber
 
-      - name: Add the version to manifest.json
-        env:
-          NOTES: ${{ github.event.release.body }}
+      - name: Add the versions to manifest.json
         run: |
           set -euo pipefail
-          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ZIP}"
-          ABI=$(jq -r '.targetAbi' src/Jellyfin.Plugin.GuestAccess/meta.json)
-          CHANGELOG=$(printf '%s' "${NOTES:-}" | tr '\r\n' '  ' | sed -E 's/ +/ /g; s/^ //; s/ $//')
-          [ -n "$CHANGELOG" ] || CHANGELOG="GuestAccess $VERSION."
-          jq --arg v "$VERSION" --arg abi "$ABI" --arg url "$URL" --arg md5 "$MD5" --arg ts "$TS" --arg log "$CHANGELOG" \
-            '.[0].versions = ([{version: $v, changelog: $log, targetAbi: $abi, sourceUrl: $url, checksum: $md5, timestamp: $ts}]
-                              + [.[0].versions[] | select(.version != $v)])' \
+          jq --slurpfile new pkg/versions.json \
+            '.[0].versions = $new[0] + [.[0].versions[] | select(.version as $v | $new[0] | all(.version != $v))]' \
             manifest.json > manifest.tmp
           mv manifest.tmp manifest.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add manifest.json
-          git commit -m "Add GuestAccess $VERSION to the plugin catalog" || exit 0
+          git commit -m "Add GuestAccess ${TAG#v} to the plugin catalog" || exit 0
           git push origin HEAD:main

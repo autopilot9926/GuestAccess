@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using Jellyfin.Database.Implementations.Entities;
 using MediaBrowser.Controller.Authentication;
 using Microsoft.Extensions.Logging;
 

@@ -8,7 +8,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.GuestAccess.Configuration;
 using Jellyfin.Plugin.GuestAccess.Models;
 using Jellyfin.Plugin.GuestAccess.Security;
@@ -712,7 +711,7 @@ public sealed class GuestAccessController : ControllerBase
             Finished = records.Count(record => record.Status is ShareLinkStatus.Expired or ShareLinkStatus.Revoked || (!IsLive(record, now) && record.Status != ShareLinkStatus.Failed)),
             Failed = records.Count(record => record.Status == ShareLinkStatus.Failed),
             GuestSessions = _sessionManager.Sessions.Count(session => guestIds.Contains(session.UserId)),
-            GuestAccounts = _userManager.GetUsers().Count(user => string.Equals(user.AuthenticationProviderId, GuestAuthenticationProvider.ProviderId, StringComparison.Ordinal)),
+            GuestAccounts = Compat.JellyfinCompat.ListUsers(_userManager).Count(user => string.Equals(user.AuthenticationProviderId, GuestAuthenticationProvider.ProviderId, StringComparison.Ordinal)),
             NextExpiryUtc = live.Count == 0 ? null : live.Min(record => record.ExpiresAtUtc),
             ServerVersion = _appHost.ApplicationVersionString,
             PluginVersion = typeof(GuestAccessController).Assembly.GetName().Version?.ToString() ?? string.Empty

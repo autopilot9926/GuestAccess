@@ -156,7 +156,7 @@ public sealed class ShareTokenService
     /// <summary>Gets a value indicating whether a token is spelled exactly as this service issues them.</summary>
     /// <param name="token">The presented token.</param>
     /// <returns>True for a canonical token.</returns>
-    public static bool IsCanonicalToken(string? token)
+    public static bool IsCanonicalToken([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? token)
     {
         if (token is null || token.Length != 43)
         {

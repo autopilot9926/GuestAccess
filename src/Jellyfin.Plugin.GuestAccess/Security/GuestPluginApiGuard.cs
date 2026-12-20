@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.GuestAccess.Models;
 using Jellyfin.Plugin.GuestAccess.Services;
 using Jellyfin.Plugin.GuestAccess.Storage;
@@ -344,6 +343,7 @@ public sealed class GuestPluginApiGuard : IAsyncActionFilter
             && string.Equals(core.ActionName, "GetSystemInfo", StringComparison.Ordinal)
             && result.Value is MediaBrowser.Model.System.SystemInfo info)
         {
+#pragma warning disable CS0618 // Obsolete in recent Jellyfin, still filled in by older ones and read by older clients.
             info.ProgramDataPath = string.Empty;
             info.WebPath = string.Empty;
             info.ItemsByNamePath = string.Empty;
@@ -355,6 +355,7 @@ public sealed class GuestPluginApiGuard : IAsyncActionFilter
             info.OperatingSystemDisplayName = string.Empty;
             info.PackageName = null;
             info.CompletedInstallations = Array.Empty<MediaBrowser.Model.Updates.InstallationInfo>();
+#pragma warning restore CS0618
             return;
         }
 

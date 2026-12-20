@@ -2,7 +2,6 @@ using System.Net;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Security.Claims;
-using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.GuestAccess.Models;
 using Jellyfin.Plugin.GuestAccess.Security;
 using Jellyfin.Plugin.GuestAccess.Services;

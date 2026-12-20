@@ -52,10 +52,6 @@ public sealed class CleanupGuestAccessScheduledTask : IScheduledTask, IConfigura
     /// <inheritdoc />
     public IEnumerable<TaskTriggerInfo> GetDefaultTriggers()
     {
-        yield return new TaskTriggerInfo
-        {
-            Type = TaskTriggerInfoType.IntervalTrigger,
-            IntervalTicks = TimeSpan.FromMinutes(15).Ticks,
-        };
+        yield return Compat.JellyfinCompat.IntervalTrigger(TimeSpan.FromMinutes(15));
     }
 }
